@@ -1,83 +1,107 @@
-import pandas as pd
-import re
-import nltk
-import joblib
-
-from nltk.corpus import stopwords
-from sklearn.model_selection import train_test_split
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import PassiveAggressiveClassifier
-from sklearn.metrics import accuracy_score
-
-nltk.download('stopwords')
-
-# Load data
-fake = pd.read_csv('dataset/Fake.csv')
-true = pd.read_csv('dataset/True.csv')
-
-# Labels
-fake['label'] = 0
-true['label'] = 1
-
-# Merge
-df = pd.concat([fake, true])
-
-# Shuffle
-df = df.sample(frac=1)
-
-# Combine text
-df['content'] = df['title'] + " " + df['text']
-
-# Stopwords
-stop_words = set(stopwords.words('english'))
-
-# Cleaning
-def clean_text(text):
-
-    text = text.lower()
-
-    text = re.sub(r'[^a-zA-Z]', ' ', text)
-
-    words = text.split()
-
-    words = [word for word in words if word not in stop_words]
-
-    return " ".join(words)
-
-# Apply cleaning
-df['cleaned'] = df['content'].apply(clean_text)
-
-# Features
-vectorizer = TfidfVectorizer(max_features=5000)
-
-X = vectorizer.fit_transform(df['cleaned'])
-
-y = df['label']
-
-# Split
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42
-)
-
-# Train
-model = PassiveAggressiveClassifier(max_iter=50)
-
-model.fit(X_train, y_train)
-
-# Predict
-pred = model.predict(X_test)
-
-# Accuracy
-score = accuracy_score(y_test, pred)
-
-print("Accuracy:", score)
-
-# Save
-joblib.dump(model, 'model/model.pkl')
-
-joblib.dump(vectorizer, 'model/vectorizer.pkl')
-
-print("Model saved successfully!")
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "008f282b",
+   "metadata": {
+    "vscode": {
+     "languageId": "plaintext"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "import pandas as pd\n",
+    "import re\n",
+    "import nltk\n",
+    "import joblib\n",
+    "\n",
+    "from nltk.corpus import stopwords\n",
+    "from sklearn.model_selection import train_test_split\n",
+    "from sklearn.feature_extraction.text import TfidfVectorizer\n",
+    "from sklearn.linear_model import PassiveAggressiveClassifier\n",
+    "from sklearn.metrics import accuracy_score\n",
+    "\n",
+    "nltk.download('stopwords')\n",
+    "\n",
+    "# Load data\n",
+    "fake = pd.read_csv('dataset/Fake.csv')\n",
+    "true = pd.read_csv('dataset/True.csv')\n",
+    "\n",
+    "# Labels\n",
+    "fake['label'] = 0\n",
+    "true['label'] = 1\n",
+    "\n",
+    "# Merge\n",
+    "df = pd.concat([fake, true])\n",
+    "\n",
+    "# Shuffle\n",
+    "df = df.sample(frac=1)\n",
+    "\n",
+    "# Combine text\n",
+    "df['content'] = df['title'] + \" \" + df['text']\n",
+    "\n",
+    "# Stopwords\n",
+    "stop_words = set(stopwords.words('english'))\n",
+    "\n",
+    "# Cleaning\n",
+    "def clean_text(text):\n",
+    "\n",
+    "    text = text.lower()\n",
+    "\n",
+    "    text = re.sub(r'[^a-zA-Z]', ' ', text)\n",
+    "\n",
+    "    words = text.split()\n",
+    "\n",
+    "    words = [word for word in words if word not in stop_words]\n",
+    "\n",
+    "    return \" \".join(words)\n",
+    "\n",
+    "# Apply cleaning\n",
+    "df['cleaned'] = df['content'].apply(clean_text)\n",
+    "\n",
+    "# Features\n",
+    "vectorizer = TfidfVectorizer(max_features=5000)\n",
+    "\n",
+    "X = vectorizer.fit_transform(df['cleaned'])\n",
+    "\n",
+    "y = df['label']\n",
+    "\n",
+    "# Split\n",
+    "X_train, X_test, y_train, y_test = train_test_split(\n",
+    "    X,\n",
+    "    y,\n",
+    "    test_size=0.2,\n",
+    "    random_state=42\n",
+    ")\n",
+    "\n",
+    "# Train\n",
+    "model = PassiveAggressiveClassifier(max_iter=50)\n",
+    "\n",
+    "model.fit(X_train, y_train)\n",
+    "\n",
+    "# Predict\n",
+    "pred = model.predict(X_test)\n",
+    "\n",
+    "# Accuracy\n",
+    "score = accuracy_score(y_test, pred)\n",
+    "\n",
+    "print(\"Accuracy:\", score)\n",
+    "\n",
+    "# Save\n",
+    "joblib.dump(model, 'model/model.pkl')\n",
+    "\n",
+    "joblib.dump(vectorizer, 'model/vectorizer.pkl')\n",
+    "\n",
+    "print(\"Model saved successfully!\")"
+   ]
+  }
+ ],
+ "metadata": {
+  "language_info": {
+   "name": "python"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
